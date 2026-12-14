@@ -22,6 +22,12 @@ hf_codes = codelist_from_csv(
     column="code",
 )
 
+# Load general heart failure diagnosis codes
+hf_general_codes = codelist_from_csv(
+    "analysis/heart_failure_general.csv",
+    column="code",
+)
+
 # Find matching clinical events before index date
 hf_events = clinical_events.where(
     clinical_events.date.is_on_or_before(index_date)
@@ -46,6 +52,18 @@ has_hfpef = hf_events.where(
     clinical_events.snomedct_code == "446221000"
 ).exists_for_patient()
 
+# Identify general heart failure diagnoses
+general_hf_events = clinical_events.where(
+    clinical_events.date.is_on_or_before(index_date)
+).where(
+    clinical_events.snomedct_code.is_in(hf_general_codes)
+)
+
+has_general_hf = general_hf_events.exists_for_patient()
+
+# Identify any recorded heart failure diagnosis
+has_any_hf = has_general_hf | has_hf_phenotype
+
 # Define population
 dataset.define_population(has_registration)
 # Extract patient characteristics
@@ -57,6 +75,9 @@ dataset.has_hf_phenotype = has_hf_phenotype
 dataset.has_hfref = has_hfref
 dataset.has_hfmref = has_hfmref
 dataset.has_hfpef = has_hfpef
+
+dataset.has_general_hf = has_general_hf
+dataset.has_any_hf = has_any_hf
 
 # Count how many distinct CHF phenotypes are recorded
 phenotype_count = (
@@ -71,7 +92,8 @@ hf_phenotype = case(
     when(has_hfref).then("HFrEF"),
     when(has_hfmref).then("HFmrEF"),
     when(has_hfpef).then("HFpEF"),
-    otherwise="Unknown",
+    when(has_general_hf).then("Unknown"),
+    otherwise="No recorded HF",
 )
 
 dataset.hf_phenotype = hf_phenotype
