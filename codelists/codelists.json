@@ -1,3 +1,10 @@
 {
-  "files": {}
+  "files": {
+    "user-dnash1-diabetes-type-2-codes-used-in-national-audit-clone.csv": {
+      "id": "user/dnash1/diabetes-type-2-codes-used-in-national-audit-clone/20250912",
+      "url": "https://www.opencodelists.org/codelist/user/dnash1/diabetes-type-2-codes-used-in-national-audit-clone/20250912/",
+      "downloaded_at": "2026-12-30 17:25:05.501816+00:00Z",
+      "sha": "90702cc519225b73281e54c2c0de067e6c71b5ef"
+    }
+  }
 }
